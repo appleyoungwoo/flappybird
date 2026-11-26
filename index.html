@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>플래피 버드 (Flappy Bird) - 논병아리 에디션</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-wrapper">
+    <!-- 상단 헤더 -->
+    <header class="game-header">
+      <div class="brand-badge">
+        <span>🐤 FLAPPY BIRD</span>
+        <span class="sub">논병아리</span>
+      </div>
+      <div class="quick-tools">
+        <button id="themeToggleBtn" class="icon-btn" title="낮/밤 모드 전환">☀️</button>
+        <button id="soundToggleBtn" class="icon-btn" title="소리 켜기/끄기">🔊</button>
+      </div>
+    </header>
+
+    <!-- 캔버스 게임 화면 -->
+    <div class="canvas-container">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <!-- 하단 조작 및 설정 패널 -->
+    <section class="controls-panel">
+      <!-- 캐릭터 선택 -->
+      <div class="panel-row">
+        <span class="row-label">캐릭터</span>
+        <div class="btn-group" id="skinButtonGroup">
+          <button class="choice-btn skin-active" data-skin="grebe">🦆 논병아리</button>
+          <button class="choice-btn" data-skin="classic">🐤 노랑새</button>
+          <button class="choice-btn" data-skin="blue">🐦 파랑새</button>
+          <button class="choice-btn" data-skin="pink">🦩 분홍새</button>
+        </div>
+      </div>
+
+      <!-- 난이도 선택 -->
+      <div class="panel-row">
+        <span class="row-label">난이도</span>
+        <div class="btn-group" id="diffButtonGroup">
+          <button class="choice-btn" data-diff="easy">쉬움</button>
+          <button class="choice-btn active" data-diff="normal">보통</button>
+          <button class="choice-btn" data-diff="hard">어려움</button>
+        </div>
+      </div>
+
+      <!-- 날갯짓 버튼 -->
+      <button id="jumpBtn" class="tap-button">🚀 날갯짓 (TAP / FLAP)</button>
+
+      <!-- 키보드 조작 안내 -->
+      <div class="instructions">
+        조작법: <kbd>Space</kbd> / <kbd>↑</kbd> 키 / 화면 클릭 / 화면 터치 | 일시정지 <kbd>P</kbd>
+      </div>
+    </section>
+  </div>
+
+  <!-- 스크립트 로드 -->
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. 소리 토글 버튼
+      const soundBtn = document.getElementById('soundToggleBtn');
+      if (window.sounds && window.sounds.muted) {
+        soundBtn.textContent = '🔇';
+      }
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.sounds) {
+          const isMuted = window.sounds.toggleMute();
+          soundBtn.textContent = isMuted ? '🔇' : '🔊';
+        }
+      });
+
+      // 2. 테마 토글 버튼 (낮 / 밤)
+      const themeBtn = document.getElementById('themeToggleBtn');
+      themeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.toggleTheme) {
+          const isNight = window.toggleTheme();
+          themeBtn.textContent = isNight ? '🌙' : '☀️';
+        }
+      });
+
+      // 3. 캐릭터 스킨 버튼
+      const skinBtns = document.querySelectorAll('#skinButtonGroup button');
+      const savedSkin = localStorage.getItem('flappy_skin') || 'grebe';
+      skinBtns.forEach(btn => {
+        if (btn.getAttribute('data-skin') === savedSkin) {
+          skinBtns.forEach(b => b.classList.remove('skin-active'));
+          btn.classList.add('skin-active');
+        }
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          skinBtns.forEach(b => b.classList.remove('skin-active'));
+          btn.classList.add('skin-active');
+          const skin = btn.getAttribute('data-skin');
+          if (window.setSkin) window.setSkin(skin);
+        });
+      });
+
+      // 4. 난이도 버튼
+      const diffBtns = document.querySelectorAll('#diffButtonGroup button');
+      const savedDiff = localStorage.getItem('flappy_diff') || 'normal';
+      diffBtns.forEach(btn => {
+        if (btn.getAttribute('data-diff') === savedDiff) {
+          diffBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          diffBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const diff = btn.getAttribute('data-diff');
+          if (window.setDifficulty) window.setDifficulty(diff);
+        });
+      });
+
+      // 5. 점프 버튼
+      const jumpBtn = document.getElementById('jumpBtn');
+      jumpBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.triggerFlap) window.triggerFlap();
+      });
+    });
+  </script>
+</body>
+</html>
